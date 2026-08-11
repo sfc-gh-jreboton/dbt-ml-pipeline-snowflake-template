@@ -1,0 +1,69 @@
+version: 2
+
+sources:
+  - name: <your_source_name>                # logical name for dbt source references
+    database: <YOUR_DATABASE>
+    schema: <YOUR_SCHEMA>
+    description: "Source data for ML classification pipeline"
+    tables:
+      - name: <LABEL_TABLE>
+        description: "Ground truth labels from quality testing or classification. One row per entity with final outcome and timestamp."
+        columns:
+          - name: <ENTITY_ID_COLUMN>
+            description: "Unique identifier for each item/unit being classified"
+          - name: <LABEL_TIMESTAMP_COLUMN>
+            description: "Timestamp of when the label/test was recorded"
+          - name: <LABEL_COLUMN>
+            description: "Final classification result (e.g. OK/NOK, PASS/FAIL)"
+
+      - name: <SENSOR_TABLE>
+        description: "Raw measurement/sensor readings. Multiple readings per entity taken at regular intervals."
+        columns:
+          - name: <ENTITY_ID_COLUMN>
+            description: "Entity identifier (FK to label table)"
+          - name: <READING_TIMESTAMP_COLUMN>
+            description: "Timestamp of individual measurement"
+          - name: <CATEGORY_COLUMN>
+            description: "Categorical grouping field (e.g. product model, line ID)"
+          - name: <NUMERIC_FEATURE_1>
+            description: "Primary numeric measurement"
+          - name: <NUMERIC_FEATURE_2>
+            description: "Secondary numeric measurement"
+          - name: <NUMERIC_FEATURE_3>
+            description: "Tertiary numeric measurement (add more as needed)"
+
+      - name: <AGGREGATED_FEATURES_TABLE>
+        description: "Dynamic Table: real-time aggregated features per entity, ready for model scoring."
+        columns:
+          - name: <ENTITY_ID_COLUMN>
+            description: "Entity identifier"
+          - name: <CATEGORY_COLUMN>
+            description: "Categorical grouping field"
+          - name: WINDOW_START
+            description: "Earliest reading timestamp in aggregation window"
+          - name: WINDOW_END
+            description: "Latest reading timestamp in aggregation window"
+          - name: READING_COUNT
+            description: "Number of readings aggregated"
+          - name: AVG_FEATURE_1
+            description: "Mean of primary measurement across readings"
+          - name: MAX_FEATURE_1
+            description: "Peak primary measurement"
+          - name: STDDEV_FEATURE_1
+            description: "Standard deviation of primary measurement"
+          - name: AVG_FEATURE_2
+            description: "Mean of secondary measurement across readings"
+          - name: MAX_FEATURE_2
+            description: "Peak secondary measurement"
+          - name: STDDEV_FEATURE_2
+            description: "Standard deviation of secondary measurement"
+          - name: AVG_FEATURE_3
+            description: "Mean of tertiary measurement across readings"
+          - name: MAX_FEATURE_3
+            description: "Peak tertiary measurement"
+          - name: STDDEV_FEATURE_3
+            description: "Standard deviation of tertiary measurement"
+          - name: FEATURE_1_TREND
+            description: "Linear trend slope for primary measurement over time"
+          - name: FEATURE_2_TREND
+            description: "Linear trend slope for secondary measurement over time"

@@ -1,0 +1,8 @@
+SELECT
+    <ENTITY_ID_COLUMN>,
+    <READING_TIMESTAMP_COLUMN>,
+    <CATEGORY_COLUMN>,
+    <NUMERIC_FEATURE_1>,
+    <NUMERIC_FEATURE_2>,
+    <NUMERIC_FEATURE_3>
+FROM {{ source('<your_source_name>', '<SENSOR_TABLE>') }}

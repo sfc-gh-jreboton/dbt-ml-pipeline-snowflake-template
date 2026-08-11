@@ -1,0 +1,12 @@
+<your_dbt_project_name>:                   # must match the 'name' in dbt_project.yml
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "<your_snowflake_account>"    # e.g. "MYORG-MYACCOUNT"
+      user: "<your_username>"
+      role: <your_role>                      # role with access to create objects in target DB/schema
+      database: <YOUR_DATABASE>              # database where dbt models will be materialized
+      schema: <YOUR_SCHEMA>                  # schema for model output tables
+      warehouse: <YOUR_WAREHOUSE>            # warehouse for dbt execution
+      threads: 4

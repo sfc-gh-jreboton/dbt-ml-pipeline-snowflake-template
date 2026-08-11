@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_labels
+    description: "Staging: ground truth labels filtered to training cutoff date"
+    config:
+      tags: ['features']
+
+  - name: stg_measurements
+    description: "Staging: raw measurement/sensor readings pass-through"
+    config:
+      tags: ['features']
+
+  - name: training_features
+    description: "Aggregated measurement features per entity joined with labels. Used as training input for the ML model."
+    config:
+      tags: ['features']
+    columns:
+      - name: <ENTITY_ID_COLUMN>      # unique identifier for each item
+        tests: [not_null]
+      - name: <LABEL_COLUMN>           # classification target
+        tests: [not_null]
+
+  - name: train_model
+    description: "Trains XGBoost classifier on warehouse, evaluates AUC, and registers to Model Registry if threshold is met. Returns one row of eval metadata."
+    config:
+      tags: ['training']
+    columns:
+      - name: MODEL_VERSION
+        description: "Version tag (e.g. V20260723_1430)"
+      - name: STATUS
+        description: "REGISTERED or BELOW_THRESHOLD"
+      - name: EVAL_AUC
+        description: "Area under ROC curve on test set"
+
+  - name: predictions
+    description: "Incremental batch inference: scores new aggregated data against the registered model. Reads from the aggregated features Dynamic Table."
+    config:
+      tags: ['inference']
+    columns:
+      - name: <ENTITY_ID_COLUMN>       # unique identifier
+        tests: [not_null, unique]
+      - name: PREDICTED_LABEL
+        description: "Predicted classification from model"
+      - name: PREDICT_PROBA_POSITIVE
+        description: "Probability score for positive class (0.0 - 1.0)"

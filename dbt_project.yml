@@ -1,0 +1,33 @@
+name: '<your_dbt_project_name>'            # e.g. 'predictive_quality_pipeline'
+version: '3.0.0'
+
+profile: '<your_dbt_project_name>'          # must match the profile name in profiles.yml
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Snowflake does not support env_var() in deployed dbt projects.
+# Override vars at runtime:
+#   CLI:  snow dbt execute ... run --vars '{"training_cutoff": "2026-07-01"}'
+#   SQL:  EXECUTE DBT PROJECT ... ARGS = 'run --vars ''{"training_cutoff": "2026-07-01"}''';
+vars:
+  training_cutoff: '2026-07-20'             # only use labels before this date for training
+  eval_threshold: 0.50                      # minimum F1 score to pass quality gate
+
+models:
+  <your_dbt_project_name>:
+    staging:
+      +materialized: view
+      +tags: ['features']
+    training:
+      +materialized: table
+      +tags: ['training']
+    inference:
+      +materialized: incremental
+      +tags: ['inference']
